@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Envoi de la story</title>
+<body style="font-family:sans-serif;padding:40px">Chargement…</body>
+<script>
+  // Envoie les 3 éléments d'une story (image, vidéo, image) à la fenêtre Meta Business Suite qui a ouvert cette page.
+  const s = new URLSearchParams(location.search).get('s');
+  if (!/^\d\d$/.test(s || '')) {
+    document.body.textContent = 'Paramètre invalide';
+  } else if (!window.opener) {
+    document.body.textContent = 'Aucune fenêtre Meta Business Suite à qui envoyer la story';
+  } else {
+    const names = [`story${s}_1.png`, `story${s}_2.mp4`, `story${s}_3.png`];
+    Promise.all(names.map(nm => fetch('stories/' + nm).then(r => { if (!r.ok) throw nm; return r.blob(); })))
+      .then(blobs => {
+        window.opener.postMessage({ __set: 1, files: names.map((name, i) => ({ name, blob: blobs[i] })) },
+                                  'https://business.facebook.com');
+        document.body.textContent = '3 éléments envoyés. Cette fenêtre va se fermer.';
+        setTimeout(() => window.close(), 1500);
+      }).catch(e => { document.body.textContent = 'Erreur : ' + e; });
+  }
+</script>
