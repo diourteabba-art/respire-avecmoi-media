@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Envoi du carrousel</title>
+<body style="font-family:sans-serif;padding:40px">Chargement…</body>
+<script>
+  // Envoie les images d'un carrousel de ce dépôt à la fenêtre Meta Business Suite qui a ouvert cette page.
+  const q = new URLSearchParams(location.search);
+  const c = q.get('c'), n = parseInt(q.get('n') || '0', 10);
+  if (!/^c\d\d$/.test(c || '') || !(n >= 2 && n <= 20)) {
+    document.body.textContent = 'Paramètres invalides';
+  } else if (!window.opener) {
+    document.body.textContent = 'Aucune fenêtre Meta Business Suite à qui envoyer le carrousel';
+  } else {
+    const names = Array.from({ length: n }, (_, i) => `${c}_${String(i + 1).padStart(2, '0')}.png`);
+    Promise.all(names.map(nm => fetch(nm).then(r => { if (!r.ok) throw nm; return r.blob(); })))
+      .then(blobs => {
+        window.opener.postMessage({ __set: 1, files: names.map((name, i) => ({ name, blob: blobs[i] })) },
+                                  'https://business.facebook.com');
+        document.body.textContent = n + ' images envoyées. Cette fenêtre va se fermer.';
+        setTimeout(() => window.close(), 1500);
+      }).catch(e => { document.body.textContent = 'Erreur : ' + e; });
+  }
+</script>
