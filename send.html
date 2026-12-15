@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Envoi du Reel</title>
+<body style="font-family:sans-serif;padding:40px">Chargement…</body>
+<script>
+  // Envoie une vidéo de ce dépôt à la fenêtre Meta Business Suite qui a ouvert cette page.
+  const name = new URLSearchParams(location.search).get('f');
+  if (!/^reel\d\d[AB]\.mp4$/.test(name || '')) {
+    document.body.textContent = 'Nom de fichier invalide';
+  } else if (!window.opener) {
+    document.body.textContent = 'Aucune fenêtre Meta Business Suite à qui envoyer la vidéo';
+  } else {
+    fetch(name).then(r => r.blob()).then(blob => {
+      window.opener.postMessage({ __reel: 1, name, blob }, 'https://business.facebook.com');
+      document.body.textContent = 'Vidéo envoyée (' + Math.round(blob.size / 1e6) + ' Mo). Cette fenêtre va se fermer.';
+      setTimeout(() => window.close(), 1500);
+    }).catch(e => { document.body.textContent = 'Erreur : ' + e; });
+  }
+</script>
