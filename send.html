@@ -5,7 +5,7 @@
 <script>
   // Envoie une vidéo de ce dépôt à la fenêtre Meta Business Suite qui a ouvert cette page.
   const name = new URLSearchParams(location.search).get('f');
-  if (!/^reel\d\d[AB]\.mp4$/.test(name || '')) {
+  if (!/^reel\d{2,3}[AB]\.mp4$/.test(name || '')) {
     document.body.textContent = 'Nom de fichier invalide';
   } else if (!window.opener) {
     document.body.textContent = 'Aucune fenêtre Meta Business Suite à qui envoyer la vidéo';
